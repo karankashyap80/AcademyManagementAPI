@@ -158,3 +158,184 @@ function clearForm() {
     document.getElementById("address").value = "";
 
 }
+function showSectin(sectionName) {
+    if (sectionName === "dashboard") {
+        document.getElementById("dashboard").scrollIntoView({
+            behavior: "smooth"
+        });
+
+    }
+    else if (sectionName === "Students") {
+        document.querySelector(".form-box").scrollIntoView({
+            behavior: "smooth"
+        });
+    }
+    else if (sectionName === "Courses") {
+        alert("Courses Section is under construction.");
+    }
+    function LogoutUser() {
+        const confirmLogout = confirm("Are you sure you want to logout?");
+        if (confirmLogout) { alert("You have been logged out."); }
+    }
+
+} 
+/* tetx kal
+ liye code*/
+
+const API_URL = "https://localhost:7124/api/Courses";
+
+// Load all courses
+async function loadCourses() {
+    try {
+        const response = await fetch(API_URL);
+
+        if (!response.ok) {
+            throw new Error("Unable to load courses");
+        }
+
+        const courses = await response.json();
+
+        const table = document.getElementById("courseTable");
+        table.innerHTML = "";
+
+        courses.forEach(course => {
+            table.innerHTML += `
+                <tr>
+                    <td>${course.courseId}</td>
+                    <td>${course.courseName}</td>
+                    <td>${course.description ?? ""}</td>
+                    <td>${course.durationInMonths}</td>
+                    <td>${course.fees}</td>
+                    <td>
+                        <button class="action-btn"
+                            onclick="editCourse(${course.courseId})">
+                            Edit
+                        </button>
+
+                        <button class="action-btn"
+                            onclick="deleteCourse(${course.courseId})">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+// Add course
+document.getElementById("courseForm")
+    .addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        const course = {
+            courseName: document.getElementById("courseName").value,
+            description: document.getElementById("description").value,
+            durationInMonths: Number(document.getElementById("duration").value),
+            fees: Number(document.getElementById("fees").value),
+            isActive: true
+        };
+
+        try {
+            const response = await fetch(API_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(course)
+            });
+
+            if (!response.ok) {
+                throw new Error("Course could not be added");
+            }
+
+            alert("Course added successfully!");
+
+            this.reset();
+            loadCourses();
+
+        } catch (error) {
+            alert(error.message);
+        }
+    });
+
+// Delete course
+async function deleteCourse(id) {
+
+    if (!confirm("Are you sure you want to delete this course?")) {
+        return;
+    }
+
+    const response = await fetch(`${ API_URL }/${ id }`, {
+        method: "DELETE"
+    });
+
+    if (response.ok) {
+        alert("Course deleted successfully!");
+        loadCourses();
+    } else {
+        alert("Unable to delete course");
+    }
+}
+
+// Edit course
+async function editCourse(id) {
+
+    const response = await fetch(`${ API_URL }/${ id }`, {
+        method: "GET"
+    });
+
+    if (!response.ok) {
+        alert("Course not found");
+        return;
+    }
+
+    const course = await response.json();
+
+    const courseName = prompt("Enter Course Name", course.courseName);
+    if (courseName === null) return;
+
+    const fees = prompt("Enter Course Fees", course.fees);
+    if (fees === null) return;
+
+    const updatedCourse = {
+        courseName: courseName,
+        description: course.description,
+        durationInMonths: course.durationInMonths,
+        fees: Number(fees),
+        isActive: course.isActive
+    };
+
+    const updateResponse = await fetch(`${ API_URL }/${ id }`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(updatedCourse)
+    });
+
+    if (updateResponse.ok) {
+        alert("Course updated successfully!");
+        loadCourses();
+    } else {
+        alert("Unable to update course");
+    }
+}
+
+// Logout
+function logout() {
+    localStorage.removeItem("token");
+    window.location.href = "login.html";
+}
+
+// Load courses when page opens
+loadCourses();
+
+
+ 
+
+

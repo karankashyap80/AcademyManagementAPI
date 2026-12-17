@@ -1,7 +1,7 @@
 ﻿using AcademyManagementAPI.Data;
 using AcademyManagementAPI.Models;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace AcademyManagementAPI.Controllers
 {
@@ -10,31 +10,49 @@ namespace AcademyManagementAPI.Controllers
     public class StudentsController : ControllerBase
     {
         private readonly AppDbContext _context;
+
         public StudentsController(AppDbContext context)
         {
             _context = context;
         }
 
+        // GET: api/Students
         [HttpGet]
-        public IActionResult GetAll() => Ok(_context.Students.ToList());
-
-        [HttpPost]
-        public IActionResult  AddStudent(Student student )
+        public IActionResult GetAll()
         {
-            _context.Students.Add(student);
-            _context.SaveChanges();
-            return Ok();
+            var students = _context.Students.ToList();
+            return Ok(students);
         }
-
-        [HttpPut("{id}")]
-        public IActionResult UpdateStudent(int id ,Student updateStudent) 
-           
+        [HttpGet("{id}")]
+        public IActionResult GetStudent(int id)
         {
             var student = _context.Students.Find(id);
 
-            if (student == null) return NotFound("Student not found.");
+            if (student == null)
+                return NotFound("Student not found.");
 
-           
+            return Ok(student);
+        }
+
+        // POST: api/Students
+        [HttpPost]
+        public IActionResult AddStudent(Student student)
+        {
+            _context.Students.Add(student);
+            _context.SaveChanges();
+
+            return Ok(student);
+        }
+
+        // PUT: api/Students/5
+        [HttpPut("{id}")]
+        public IActionResult UpdateStudent(int id, Student updateStudent)
+        {
+            var student = _context.Students.Find(id);
+
+            if (student == null)
+                return NotFound("Student not found.");
+
             student.Name = updateStudent.Name;
             student.Email = updateStudent.Email;
             student.Course = updateStudent.Course;
@@ -47,18 +65,20 @@ namespace AcademyManagementAPI.Controllers
 
             return Ok(student);
         }
+
+        // DELETE: api/Students/5
         [HttpDelete("{id}")]
         public IActionResult DeleteStudent(int id)
         {
             var student = _context.Students.Find(id);
 
-            if (student == null) 
-                return NotFound("Student not Found.");
+            if (student == null)
+                return NotFound("Student not found.");
 
             _context.Students.Remove(student);
             _context.SaveChanges();
-            return Ok("Student Delete Successfully.");
+
+            return Ok("Student deleted successfully.");
         }
-       
-    }
+    } 
 }

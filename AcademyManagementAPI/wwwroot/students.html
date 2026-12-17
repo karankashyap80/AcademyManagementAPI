@@ -1,0 +1,110 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Students - Academy Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header>
+        <h2>Academy Management System</h2>
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="students.html">Students</a>
+            <a href="courses.html">Courses</a>
+            <a href="index.html">Logout</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <h1>Student List</h1>
+        <p>Registered students in the academy</p>
+
+        <table border="1" width="100%" cellpadding="10" cellspacing="0" style="border-collapse: collapse; margin-top: 20px; background: white;">
+            <thead style="background-color: #0d6efd; color: white;">
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Course</th>
+                    <th>Age</th>
+                    <th>Admission Date</th>
+                    <th>Mobile Number</th>
+                    <th>Address</th>
+                </tr>
+            </thead>
+            <tbody id="studentTableBody"></tbody>
+        </table>
+    </div>
+
+    <script>
+        const STUDENTS_API_URL = "/api/Students";
+
+        async function loadStudents() {
+            const tbody = document.getElementById("studentTableBody");
+            if (!tbody) return;
+
+            try {
+                const response = await fetch(STUDENTS_API_URL);
+                if (!response.ok) {
+                    throw new Error("Failed to load students");
+                }
+
+                const students = await response.json();
+                tbody.innerHTML = "";
+
+                if (!Array.isArray(students) || students.length === 0) {
+                    const tr = document.createElement("tr");
+                    const td = document.createElement("td");
+                    td.colSpan = 8;
+                    td.style.textAlign = "center";
+                    td.textContent = "No students found.";
+                    tr.appendChild(td);
+                    tbody.appendChild(tr);
+                    return;
+                }
+
+                students.forEach(function (s) {
+                    const tr = document.createElement("tr");
+
+                    const cells = [
+                        s.id ?? "",
+                        s.name ?? "",
+                        s.email ?? "",
+                        s.course ?? "",
+                        s.age ?? "",
+                        s.admissionDate ? String(s.admissionDate).split("T")[0] : "",
+                        s.mobileNumber ?? s.mobile ?? "",
+                        s.address ?? ""
+                    ];
+
+                    cells.forEach(function (val) {
+                        const td = document.createElement("td");
+                        td.textContent = val;
+                        tr.appendChild(td);
+                    });
+
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                console.error(err);
+                tbody.innerHTML = "";
+                const tr = document.createElement("tr");
+                const td = document.createElement("td");
+                td.colSpan = 8;
+                td.style.textAlign = "center";
+                td.style.color = "red";
+                td.textContent = "Error loading students.";
+                tr.appendChild(td);
+                tbody.appendChild(tr);
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", loadStudents);
+    </script>
+
+</body>
+</html>
