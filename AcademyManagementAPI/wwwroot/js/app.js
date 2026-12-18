@@ -227,8 +227,10 @@ async function loadCourses() {
 }
 
 // Add course
-document.getElementById("courseForm")
-    .addEventListener("submit", async function (event) {
+const courseForm = document.getElementById("courseForm");
+if (courseForm) {
+
+    courseForm.addEventListener("submit", async function (event) {
 
         event.preventDefault();
 
@@ -250,92 +252,95 @@ document.getElementById("courseForm")
             });
 
             if (!response.ok) {
-                throw new Error("Course could not be added");
+                throw new Error("Failed to add course");
             }
-
-            alert("Course added successfully!");
-
-            this.reset();
-            loadCourses();
-
+            if (typeof loadCourses === "function") {
+                await loadCourses();
+            }
         } catch (error) {
             alert(error.message);
         }
-    });
 
-// Delete course
-async function deleteCourse(id) {
 
-    if (!confirm("Are you sure you want to delete this course?")) {
-        return;
-    }
-
-    const response = await fetch(`${ API_URL }/${ id }`, {
-        method: "DELETE"
-    });
-
-    if (response.ok) {
-        alert("Course deleted successfully!");
+        this.reset();
         loadCourses();
-    } else {
-        alert("Unable to delete course");
-    }
-}
 
-// Edit course
-async function editCourse(id) {
 
-    const response = await fetch(`${ API_URL }/${ id }`, {
-        method: "GET"
     });
 
-    if (!response.ok) {
-        alert("Course not found");
-        return;
+    // Delete course
+    async function deleteCourse(id) {
+
+        if (!confirm("Are you sure you want to delete this course?")) {
+            return;
+        }
+
+        const response = await fetch(`${API_URL}/${id}`, {
+            method: "DELETE"
+        });
+
+        if (response.ok) {
+            alert("Course deleted successfully!");
+            loadCourses();
+        } else {
+            alert("Unable to delete course");
+        }
     }
 
-    const course = await response.json();
+    // Edit course
+    async function editCourse(id) {
 
-    const courseName = prompt("Enter Course Name", course.courseName);
-    if (courseName === null) return;
+        const response = await fetch(`${API_URL}/${id}`, {
+            method: "GET"
+        });
 
-    const fees = prompt("Enter Course Fees", course.fees);
-    if (fees === null) return;
+        if (!response.ok) {
+            alert("Course not found");
+            return;
+        }
 
-    const updatedCourse = {
-        courseName: courseName,
-        description: course.description,
-        durationInMonths: course.durationInMonths,
-        fees: Number(fees),
-        isActive: course.isActive
-    };
+        const course = await response.json();
 
-    const updateResponse = await fetch(`${ API_URL }/${ id }`, {
-        method: "PUT",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(updatedCourse)
-    });
+        const courseName = prompt("Enter Course Name", course.courseName);
+        if (courseName === null) return;
 
-    if (updateResponse.ok) {
-        alert("Course updated successfully!");
-        loadCourses();
-    } else {
-        alert("Unable to update course");
+        const fees = prompt("Enter Course Fees", course.fees);
+        if (fees === null) return;
+
+        const updatedCourse = {
+            courseName: courseName,
+            description: course.description,
+            durationInMonths: course.durationInMonths,
+            fees: Number(fees),
+            isActive: course.isActive
+        };
+
+        const updateResponse = await fetch(`${API_URL}/${id}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(updatedCourse)
+        });
+
+        if (updateResponse.ok) {
+            alert("Course updated successfully!");
+            loadCourses();
+        } else {
+            alert("Unable to update course");
+        }
     }
+
+    // Logout
+    function logout() {
+        localStorage.removeItem("token");
+        window.location.href = "login.html";
+    }
+
+    // Load courses when page opens
+    loadCourses();
+
+
+
+
 }
-
-// Logout
-function logout() {
-    localStorage.removeItem("token");
-    window.location.href = "login.html";
-}
-
-// Load courses when page opens
-loadCourses();
-
-
- 
-
-
