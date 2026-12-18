@@ -1,7 +1,7 @@
 ﻿let students = [];
 let editId = 0;
 
-const apiUrl = "https://localhost:7124/api/Students";
+const apiUrl = "/api/Students";
 
 // Page Load
 window.onload = function () {
@@ -182,7 +182,7 @@ function showSectin(sectionName) {
 /* tetx kal
  liye code*/
 
-const API_URL = "https://localhost:7124/api/Courses";
+const API_URL = "/api/Courses";
 
 // Load all courses
 async function loadCourses() {
