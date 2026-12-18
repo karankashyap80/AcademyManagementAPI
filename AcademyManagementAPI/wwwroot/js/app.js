@@ -10,15 +10,17 @@ window.onload = function () {
 
 // Add / Update Student
 async function addStudent() {
+    const rawDate = document.getElementById("admissionDate").value;
+    const ageValue = parseInt(document.getElementById("age").value, 10);
 
     const student = {
-        name: document.getElementById("name").value,
-        email: document.getElementById("email").value,
-        course: document.getElementById("course").value,
-        age: parseInt(document.getElementById("age").value),
-        admissionDate: document.getElementById("admissionDate").value,
-        mobileNumber: document.getElementById("mobileNumber").value,
-        address: document.getElementById("address").value
+        name: document.getElementById("name").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        course: document.getElementById("course").value.trim(),
+        age: ageValue,
+        admissionDate: rawDate ? new Date(`${rawDate}T00:00:00`).toISOString() : new Date().toISOString(),
+        mobileNumber: document.getElementById("mobileNumber").value.trim(),
+        address: document.getElementById("address").value.trim()
     };
 
     let response;
